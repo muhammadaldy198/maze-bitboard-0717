@@ -30,9 +30,25 @@ def bitboard(rows):
         frontier=((frontier<<1)|(frontier>>1)|(frontier<<width)|(frontier>>width))&open_bits&~seen
         seen|=frontier; dist+=1
     return -1
+def greedy(rows):
+    h=len(rows); w=len(rows[0]); s=e=None
+    for y,row in enumerate(rows):
+        if 'S' in row: s=(y,row.index('S'))
+        if 'E' in row: e=(y,row.index('E'))
+    lower=abs(e[0]-s[0])+abs(e[1]-s[1]); y,x=s; steps=0
+    while (y,x)!=e and steps<=lower:
+        moved=False
+        for dy,dx in ((0,1 if e[1]>x else -1),(1 if e[0]>y else -1,0)):
+            ny,nx=y+dy,x+dx
+            if 0<=ny<h and 0<=nx<w and rows[ny][nx]!='#' and abs(e[0]-ny)+abs(e[1]-nx)<abs(e[0]-y)+abs(e[1]-x):
+                y,x=ny,nx; steps+=1; moved=True; break
+        if not moved: break
+    return steps if (y,x)==e and steps==lower else None
 def solve_one(rows):
     h=len(rows); w=len(rows[0])
     if h==1 or w==1: return level(rows)
+    g=greedy(rows)
+    if g is not None: return g
     sy=ey=-1
     for y,r in enumerate(rows):
         if 'S' in r: sy=y
